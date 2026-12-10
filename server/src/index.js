@@ -7,7 +7,6 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import auth from './routes/auth.js';
 import interviews from './routes/interviews.js';
-import avatars from './routes/avatars.js';
 import { TZ, fmtDateTime } from './tz.js';
 
 const app = express();
@@ -24,14 +23,7 @@ app.use(cors({
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 80 }), auth);
 app.use('/api', interviews);
-app.use('/api', avatars);
 app.get('/api/time', (_, res) => res.json({ now: new Date().toISOString(), tz: TZ, offset: '+05:00' }));
-
-app.use((err, req, res, next) => {
-  if (err.type === 'entity.too.large') return res.status(413).json({ error: "Rasm hajmi juda katta (3 MB dan oshmasin)" });
-  console.error(err);
-  res.status(err.status || 500).json({ error: 'Server xatosi' });
-});
 
 await mongoose.connect(process.env.MONGO_URI);
 const port = process.env.PORT || 5000;

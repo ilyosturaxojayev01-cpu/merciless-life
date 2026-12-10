@@ -32,12 +32,6 @@ Kamera/mikrofon faqat `localhost` yoki HTTPS da ishlaydi.
 - `client/src/live.js` — Gemini Live: mikrofon (16 kHz PCM), kamera (1 kadr/s), ovoz → matn, AI ovozi
 - `client/src/time.js` va `server/src/tz.js` — barcha vaqt UTC+5 da
 
-## Kasb rasmlari (akkauntga bog'langan)
-- Foydalanuvchi «Rasm qo'yish» orqali rasm yuklaydi; rasm kichraytirilib (maks. 1000px JPEG) serverga yuboriladi va **MongoDB**'da (`avatars` kolleksiyasi, har foydalanuvchi + kasb uchun bitta hujjat) saqlanadi.
-- Kirganda rasmlar serverdan olinadi, shuning uchun qaysi qurilma yoki brauzerdan kirmasin, rasmlar o'sha-o'sha turadi.
-- API: `GET /api/avatars`, `GET|PUT|DELETE /api/avatars/:fieldId` (hammasi tizimga kirishni talab qiladi). Hajm chegarasi 3 MB, faqat JPG/PNG/WEBP.
-- Frontendni o'zgarishlardan keyin qayta yig'ing: `cd client && npm install && npm run build`.
-
 ## Muhim
 - Gemini Live model nomi tez-tez yangilanadi. Ishlamasa `.env` dagi `GEMINI_LIVE_MODEL` ni https://ai.google.dev/gemini-api/docs/live dagi joriy nomga almashtiring.
 - API kaliti brauzerga chiqmaydi: server bir martalik vaqtinchalik token beradi.

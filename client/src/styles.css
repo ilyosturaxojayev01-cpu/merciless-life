@@ -159,3 +159,126 @@ h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0 0 .5em}
 .imgmodal{position:fixed;inset:0;z-index:40;background:rgba(5,2,20,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
 .imgmodal .imgbox{margin:0;max-width:680px;width:100%;background:#1a1040;max-height:90vh;overflow:auto}
 .imgx{float:right;background:none;border:0;color:inherit;font-size:1.1rem;cursor:pointer}
+
+
+/* =====================================================================
+   MOBIL VA PLANSHET MOSLASHUVI
+   ===================================================================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+img,video,svg{max-width:100%}
+.nav{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(clamp(16px,4vw,40px),env(safe-area-inset-left));padding-right:max(clamp(16px,4vw,40px),env(safe-area-inset-right))}
+
+/* Burger tugma (faqat kichik ekranda ko'rinadi) */
+.burger{display:none;background:none;border:0;padding:10px;margin-left:auto;cursor:pointer;border-radius:12px}
+.burger span{display:block;width:24px;height:2.5px;border-radius:2px;background:#fff;margin:5px 0;transition:transform .2s,opacity .2s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+/* Sensorli ekran */
+@media(pointer:coarse){
+  .btn{min-height:44px}
+  .chip{min-height:40px}
+  .link{padding:10px 0}
+  .field:hover,.btn:hover:not(:disabled),.round:hover,.hrow:hover{transform:none}
+  .nav-links a{padding:12px 16px}
+}
+
+/* Planshet va telefon: menyu burger ortida (avval umuman yo'q edi) */
+@media(max-width:900px){
+  .burger{display:block}
+  .nav{position:sticky}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:4px;padding:12px clamp(16px,4vw,40px) 18px;background:rgba(18,10,46,.97);backdrop-filter:blur(16px);border-bottom:2px solid var(--violet);box-shadow:0 20px 40px rgba(0,0,0,.45)}
+  .nav-links.open{display:flex}
+  .nav-links a{font-size:1.05rem}
+  .nav-right{margin-left:0}
+  .call{height:calc(100vh - 64px);height:calc(100dvh - 64px)}
+  .doc-sec h2{word-break:break-word}
+}
+
+/* Planshet */
+@media(min-width:601px) and (max-width:900px){
+  .page{padding-bottom:140px}
+  .call-body{grid-template-rows:1fr 230px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+
+/* Telefon */
+@media(max-width:600px){
+  body{font-size:15px}
+  .nav{gap:8px}
+  .brand{font-size:1.1rem}
+  .who{display:none}
+  .nav-right .btn{padding:8px 12px;font-size:.85rem;border-radius:12px}
+  .reg-top{display:none}   /* telefon: "Ro'yxatdan o'tish" burger menyusiga ko'chirildi */
+  .nav-links a.reg-menu{display:block;color:#fff;background:var(--grad);text-align:center;margin-top:6px}
+  .hero{padding:24px 16px 36px;gap:22px}
+  .lead{font-size:1.02rem;margin-bottom:20px}
+  .hero .row .btn{flex:1 1 100%}
+  .call-stage{height:clamp(240px,62vw,340px)}
+  .doc{padding:20px 14px 60px}
+  .doc-sec{padding:18px;border-radius:20px;gap:18px}
+  .steps li{padding-left:46px}
+  .consent{padding:20px}
+  .check{font-size:1rem;gap:12px}
+  .auth-wrap{padding:20px 14px}
+  .card{padding:20px;border-radius:20px}
+  .input,.imgform input{font-size:16px}   /* iOS zoom'ni oldini oladi */
+  .input.code{font-size:1.5rem;letter-spacing:.3em}
+  .page{padding:24px 14px 150px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+  .field{padding:14px;border-radius:18px}
+  .ficon{width:46px;height:46px;font-size:1.5rem;border-radius:13px}
+  .ftitle{font-size:1rem}
+  .startbar{padding:12px 14px calc(12px + env(safe-area-inset-bottom));gap:10px}
+  .startbar .btn{flex:1 1 100%}
+  .langs{width:100%;justify-content:center}
+
+  /* Suhbat ekrani */
+  .call{padding:10px 10px calc(12px + env(safe-area-inset-bottom));gap:10px}
+  .call-body{grid-template-rows:minmax(0,1fr) 150px;gap:10px}
+  .stage{border-radius:20px}
+  .nameplate{left:10px;bottom:10px;padding:4px 10px;font-size:.78rem}
+  .pip{right:10px;bottom:10px;width:clamp(88px,28%,130px);border-radius:12px;border-width:2px}
+  .captions{border-radius:18px;padding:12px}
+  .bubble{font-size:.9rem;padding:8px 12px}
+  .controls{gap:16px}
+  .round{width:54px;height:54px}
+  .round.hang{width:68px;height:68px}
+
+  .hrow{padding:14px;border-left-width:6px}
+  .transcript .bubble{max-width:94%}
+  .imgbox{padding:14px}
+  .imgprev{flex:0 0 auto;width:100%;height:160px}
+  .imgform .row{flex-wrap:wrap}
+  .imgmodal{padding:0;align-items:flex-end}
+  .imgmodal .imgbox{max-width:none;border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+
+@media(max-width:360px){
+  .grid{grid-template-columns:1fr}
+  .brand{font-size:1rem}
+}
+
+/* Telefon yon holatida */
+@media(max-height:480px) and (orientation:landscape){
+  .call-body{grid-template-columns:1fr 260px;grid-template-rows:1fr}
+  .controls{gap:12px}
+  .round{width:46px;height:46px}.round.hang{width:56px;height:56px}
+  .call-head b{font-size:1rem}
+}
+
+.nav-links a.reg-menu{display:none}
+@media(max-width:600px){.nav-links a.reg-menu{display:block}}
+
+/* Telefon/planshetda "Intervyu" tugmasi doim ko'rinib turadi */
+.quick,.out-menu{display:none}
+@media(max-width:900px){
+  .quick{display:inline-flex;padding:8px 16px;font-size:.9rem;border-radius:12px;margin-left:auto}
+  .burger{margin-left:0}
+}
+@media(max-width:600px){
+  .out-top{display:none}
+  .nav-links .out-menu{display:block;width:100%;margin-top:6px;padding:12px 16px;border-radius:12px;border:2px solid var(--danger);background:none;color:#ff8da3;font:700 1rem var(--body);cursor:pointer}
+}
