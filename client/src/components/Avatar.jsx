@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getAvatarUrl } from '../avatarStore.js';
+import { useAvatarUrl } from '../avatarStore.js';
 // AI suhbatdosh: kasbga qarab kiyimi (dress-kod) o'zgaradi; ovoz balandligiga qarab lablari harakatlanadi.
 const SKIN = '#e3b48f';
 const HAT = ['military', 'police', 'pilot', 'fire', 'hardhat', 'chef'];
@@ -104,10 +104,10 @@ function AvatarSVG({ outfit, level = 0 }) {
 const EXTS = ['jpg', 'webp', 'png'];
 
 export default function Avatar({ outfit, level = 0 }) {
-  // i = -1: foydalanuvchi qo'ygan URL; 0..: public/avatars dagi fayl; oxirida chizilgan AI
-  const custom = getAvatarUrl(outfit.id);
+  // i = -1: foydalanuvchi akkauntida (MongoDB) saqlangan rasm; 0..: public/avatars dagi fayl; oxirida chizilgan AI
+  const custom = useAvatarUrl(outfit.id);
   const [i, setI] = useState(custom ? -1 : 0);
-  useEffect(() => setI(getAvatarUrl(outfit.id) ? -1 : 0), [outfit.id]);
+  useEffect(() => setI(custom ? -1 : 0), [outfit.id, custom]);
   if (i >= EXTS.length) return <AvatarSVG outfit={outfit} level={level} />;
   const talk = Math.min(1, level * 1.4);
   return (

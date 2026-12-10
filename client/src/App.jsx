@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AppCtx } from './ctx.js';
+import { loadAvatars, clearAvatars } from './avatarStore.js';
 import Navbar from './components/Navbar.jsx';
 import Landing from './pages/Landing.jsx';
 import Auth from './pages/Auth.jsx';
@@ -20,6 +21,8 @@ export default function App() {
       setConsentState(v);
     },
   };
+  // Kirgan foydalanuvchining rasmlarini serverdan (MongoDB) olib keladi; chiqsa tozalaydi
+  useEffect(() => { if (user) loadAvatars(); else clearAvatars(); }, [user?.id]);
   const Guard = ({ children }) => (user ? children : <Navigate to="/login" replace />);
   return (
     <AppCtx.Provider value={ctx}>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { LANGS } from '../data.js';
-import { getAvatarUrl, setAvatarUrl, isImageUrl } from '../avatarStore.js';
+import { useAvatars, saveAvatar, removeAvatar, compressImage } from '../avatarStore.js';
 
 export default function Fields() {
   const nav = useNavigate();
@@ -11,17 +11,38 @@ export default function Fields() {
   const [lang, setLang] = useState('uz');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [url, setUrl] = useState('');
-  const [ver, setVer] = useState(0);
+  const avatars = useAvatars();
+  const [pending, setPending] = useState(null); // tanlangan, hali saqlanmagan rasm: { blob, url }
   const [imgOpen, setImgOpen] = useState(false);
-  const [imgOk, setImgOk] = useState(true);
+  const [imgBusy, setImgBusy] = useState(false);
+  const [imgErr, setImgErr] = useState('');
+  const [imgMsg, setImgMsg] = useState('');
   useEffect(() => { api.get('/fields').then(setFields).catch((e) => setErr(e.message)); }, []);
 
-  useEffect(() => { setUrl(sel ? getAvatarUrl(sel.id) : ''); setImgOk(true); }, [sel]);
-  const saveImg = () => {
-    if (url && !isImageUrl(url.trim())) { setErr("Rasm manzili https:// bilan boshlanishi kerak"); return; }
-    setErr(''); setAvatarUrl(sel.id, url.trim()); setVer(ver + 1);
+  const dropPending = () => setPending((p) => { if (p) URL.revokeObjectURL(p.url); return null; });
+  useEffect(() => { dropPending(); setImgErr(''); setImgMsg(''); }, [sel]);
+  const closeImg = () => { dropPending(); setImgErr(''); setImgMsg(''); setImgOpen(false); };
+  const pick = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    setImgErr(''); setImgMsg('');
+    try { const blob = await compressImage(f); dropPending(); setPending({ blob, url: URL.createObjectURL(blob) }); }
+    catch (x) { setImgErr(x.message); }
   };
+  const saveImg = async () => {
+    if (!pending) return;
+    setImgBusy(true); setImgErr(''); setImgMsg('');
+    try { await saveAvatar(sel.id, pending.blob); dropPending(); setImgMsg('Rasm akkauntingizga saqlandi ✓'); }
+    catch (x) { setImgErr(x.message); }
+    finally { setImgBusy(false); }
+  };
+  const delImg = async () => {
+    setImgBusy(true); setImgErr(''); setImgMsg('');
+    try { dropPending(); await removeAvatar(sel.id); setImgMsg("Rasm o'chirildi"); }
+    catch (x) { setImgErr(x.message); }
+    finally { setImgBusy(false); }
+  };
+  const shown = pending?.url || (sel && avatars[sel.id]) || '';
 
   const start = async () => {
     setErr(''); setBusy(true);
@@ -37,24 +58,26 @@ export default function Fields() {
           <button key={f.id} className={`field ${sel?.id === f.id ? 'on' : ''}`} style={{ '--ac': f.accent }} onClick={() => setSel(f)}>
             <span className="ficon">{f.icon}</span>
             <span className="ftitle">{f.title}</span>
-            <span className="forg">{f.org}{getAvatarUrl(f.id) && ver >= 0 ? ' · 🖼' : ''}</span>
+            <span className="forg">{f.org}{avatars[f.id] ? ' · 🖼' : ''}</span>
           </button>
         ))}
       </div>
       {sel && imgOpen && (
-        <div className="imgmodal" onClick={() => setImgOpen(false)}>
+        <div className="imgmodal" onClick={closeImg}>
         <div className="imgbox" onClick={(e) => e.stopPropagation()}>
           <div className="imgprev">
-            {url && imgOk ? <img src={url} referrerPolicy="no-referrer" alt="" onError={() => setImgOk(false)} onLoad={() => setImgOk(true)} /> : <span>{url ? 'Rasm ochilmadi' : sel.icon}</span>}
+            {shown ? <img src={shown} alt="" /> : <span>{sel.icon}</span>}
           </div>
           <div className="imgform">
-            <b>«{sel.title}» intervyuerining rasmi <button className="imgx" onClick={() => setImgOpen(false)} aria-label="Yopish">✕</button></b>
-            <small className="muted">Google'da rasmni toping → rasm ustida o'ng tugma → «Rasm manzilini nusxalash» (Copy image address) → shu yerga qo'ying. Manzil .jpg/.png/.webp bilan tugagani yaxshi.</small>
-            <input value={url} onChange={(e) => { setUrl(e.target.value); setImgOk(true); }} placeholder="https://.../rasm.jpg" />
+            <b>«{sel.title}» intervyuerining rasmi <button className="imgx" onClick={closeImg} aria-label="Yopish">✕</button></b>
+            <small className="muted">Rasmni telefon yoki kompyuteringizdan tanlang (JPG, PNG, WEBP). U akkauntingizga saqlanadi va istalgan qurilmadan kirsangiz ham shu yerda turadi.</small>
             <div className="row">
-              <button className="btn primary" onClick={saveImg}>Saqlash</button>
-              <button className="btn" onClick={() => { setUrl(''); setAvatarUrl(sel.id, ''); setVer(ver + 1); }}>O'chirish</button>
+              <label className="btn">Rasm tanlash<input type="file" accept="image/*" hidden onChange={pick} disabled={imgBusy} /></label>
+              <button className="btn primary" disabled={!pending || imgBusy} onClick={saveImg}>{imgBusy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+              <button className="btn" disabled={!avatars[sel.id] || imgBusy} onClick={delImg}>O'chirish</button>
             </div>
+            {imgErr && <span className="error">{imgErr}</span>}
+            {imgMsg && <small className="muted">{imgMsg}</small>}
           </div>
         </div>
         </div>
